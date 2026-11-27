@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Budget Tracker</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <nav class="sidebar" aria-label="Main">
+      <div class="brand">Budget Tracker</div>
+      <a class="btn add-btn" href="#/tx/new">+ Add</a>
+      <a class="nav" href="#/home" data-route="home">Home</a>
+      <a class="nav" href="#/recurring" data-route="recurring">Bills &amp; Income</a>
+      <a class="nav" href="#/transactions" data-route="transactions">Transactions</a>
+      <a class="nav" href="#/budgets" data-route="budgets">Budgets</a>
+      <a class="nav" href="#/compare" data-route="compare">Compare</a>
+      <a class="nav" href="#/payday" data-route="payday">Payday</a>
+      <a class="nav" href="#/cards" data-route="cards">Credit Cards</a>
+      <a class="nav" href="#/salary" data-route="salary">Salary</a>
+      <a class="nav" href="#/categories" data-route="categories">Categories</a>
+      <a class="nav" href="#/settings" data-route="settings">Settings &amp; Backup</a>
+    </nav>
+
+    <main class="main" id="main" tabindex="-1">
+      <div id="banners"></div>
+      <div id="screen"></div>
+    </main>
+
+    <nav class="tabbar" aria-label="Main">
+      <a href="#/home" data-route="home"><span class="icon" aria-hidden="true">&#8962;</span>Home</a>
+      <a href="#/recurring" data-route="recurring"><span class="icon" aria-hidden="true">&#8635;</span>Bills</a>
+      <a href="#/transactions" data-route="transactions"><span class="icon" aria-hidden="true">&#8801;</span>Transactions</a>
+      <a href="#/budgets" data-route="budgets"><span class="icon" aria-hidden="true">&#9684;</span>Budgets</a>
+      <a href="#/more" data-route="more"><span class="icon" aria-hidden="true">&#8943;</span>More</a>
+    </nav>
+    <a class="fab" href="#/tx/new" aria-label="Add transaction">+</a>
+  </div>
+
+  <!-- Plain scripts, in dependency order: ES modules don't load from file:// -->
+  <script src="js/util.js"></script>
+  <script src="js/schedule.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/ledger.js"></script>
+  <script src="js/recurring.js"></script>
+  <script src="js/sample-data.js"></script>
+  <script src="js/ui-common.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/ui-home.js"></script>
+  <script src="js/ui-transaction-form.js"></script>
+  <script src="js/ui-transactions.js"></script>
+  <script src="js/ui-budgets.js"></script>
+  <script src="js/ui-compare.js"></script>
+  <script src="js/ui-recurring.js"></script>
+  <script src="js/ui-recurring-month.js"></script>
+  <script src="js/ui-recurring-pay.js"></script>
+  <script src="js/ui-recurring-forms.js"></script>
+  <script src="js/ui-payday.js"></script>
+  <script src="js/ui-cards.js"></script>
+  <script src="js/ui-salary.js"></script>
+  <script src="js/ui-categories.js"></script>
+  <script src="js/ui-settings.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
