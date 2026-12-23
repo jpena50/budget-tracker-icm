@@ -35,7 +35,7 @@ This is a history of budget amounts, so past months keep the budget they had at 
 | amountCents | int > 0, or `null` = budget cleared | ✓ | `15000` | US-3 |
 | effectiveFrom | `YYYY-MM-01` | ✓ | `"2026-11-01"` | US-3 |
 
-**Budget for category C in month M:** the record for C with the latest `effectiveFrom` ≤ M. If there is no record, or its amount is `null`, C has no budget that month. When the user sets, changes, or clears a budget, the app writes or overwrites the record for the *current* month. So "applies to every month until I change it" happens automatically.
+**Budget for category C in month M:** the record for C with the latest `effectiveFrom` ≤ M. If there is no record, or its amount is `null`, C has no budget that month. When the user sets, changes, or clears a budget, the app writes or overwrites the record for the *current* month. So "applies to every month until I change it" happens automatically. The user can also fix a *past* month M (stage 03, Decision M), which writes or overwrites the record for M. The fix carries forward to C's next record, unless the user chose "only M": then, if month M+1 has no record, the app first adds one holding the budget M+1 already has (`null` if none).
 
 ### Transaction (US-1, US-7)
 | Field | Type | Req | Example | Story |

@@ -11,7 +11,7 @@ Design choices and the human's answers to them. Add new ones at the end, under t
 **C. Chart type.** Spending by category is a **donut** with a legend list (amount + share). A horizontal bar list is easier to read and to draw; say so if you'd prefer bars.
 I prefer bars _(Missed in the first build, which had the donut. Replaced by Decision L.)_
 
-**D. Budget editing only on the current month.** The schema writes budgets into the current month's record, so on past/future months the budget Edit buttons are hidden. OK? That is fine generally, but there should be an option to override this to allow fixes if there is an error in the previous month.
+**D. Budget editing only on the current month.** The schema writes budgets into the current month's record, so on past/future months the budget Edit buttons are hidden. OK? That is fine generally, but there should be an option to override this to allow fixes if there is an error in the previous month. _(Missed in the first build. Designed as Decision M.)_
 
 **E. Undo on delete.** The delete toast offers **Undo** for 4 seconds (on top of the confirm dialog). Drop it if you want stage 04 smaller.
 This is a good idea, keep it.
@@ -76,3 +76,16 @@ This is a good idea, keep it.
   3. The total in the middle of the donut and the hover tooltip are gone. The total is in the Totals card, and every row already shows its numbers.
   4. The empty state shows three grey bars instead of a grey ring.
 - Unchanged: the card's title, link and empty-state text, the numbers, all other screens, and the schema.
+
+**M. A past month's budget can be corrected.** _(CR-7, 2026-12-23; the human's answer to Decision D. The first two points were chosen by the human, and the defaults accepted, 2026-12-23.)_
+- **Way in:** past months stay read-only until you tap **Fix a budget for {month}** on S4.
+- **Which months change:** the editor asks each time: only that month, or that month and later ones until the category's next budget entry.
+- **Budget history:** "only that month" may also add an entry to the following month, holding the budget that month already has. Without it, the fix would carry forward. No amount shown for any other month changes.
+- **Defaults I chose, accepted by the human 2026-12-23:**
+  1. "Only {month}" is preselected every time, and the second option names the months it will change.
+  2. When the next month already has its own entry, the choice is hidden, because both options would do the same thing.
+  3. A fix can also add a budget to a past month that had none, or remove one.
+  4. Any past month can be fixed, not only the previous one.
+  5. The note about past months moves from the bottom of the list into the summary card, so the button is visible without scrolling.
+  6. There is no Undo or "corrected" mark. To reverse a fix, fix the month again.
+- Unchanged: editing the current month, future months (not editable), the shape of the data (no `schemaVersion` change), and every other screen. Home's budgets card shows corrected amounts for past months without any change to it.

@@ -2,6 +2,29 @@ Stage 04 fixed three bugs on 2026-12-23 (`bugs.md` BUG-1 to BUG-3): open tabs no
 
 _Stage 04 output · 2026-11-22, last revised 2026-12-23 · Status: **approved by human 2026-12-23** (bug-fix pass). The Decision K pass was approved 2026-11-27._
 
+## Revision 2026-12-23 (4): Decision M (fix a past month's budget)
+
+Step 6 of `improvement-plan.md`, CR-7. Status: **approved by human 2026-12-23**. The shape of the data didn't change. The budget rule in `schema.md` was corrected to allow fixes, with the human's approval.
+
+| File | Change |
+|------|--------|
+| `js/budgets.js` | **New.** Writes budget entries, works out which months a fix reaches, and names them. |
+| `js/ui-budgets.js` | "Fix a budget" and Done in the summary card, and the "Change the budget for" choice in the editor. |
+| `index.html` | Loads `budgets.js`. |
+| `styles.css` | Radio buttons no longer shrink when their label wraps. This applies to every form with radio buttons. |
+| `tests/budget-tests.js` | **New.** 10 tests, run by `run-tests.js`. |
+
+### How it was checked
+- **Logic tests:** all 50 pass (40 earlier, 10 new).
+- **Browser** (headless Chrome, `file://`, sample data, today = 2026-11-22): Budgets at 1280px and 390px. Both choices, removing and adding a budget, the bad-amount error, an unchanged save, Done, changing month, leaving the screen, the + form on top, a future month, a refresh, and the corrected amount on Home. 0 errors.
+
+### Also fixed, because the new editor shares the code
+1. After Save or Remove budget, the editor stayed open even though the change was saved. It now closes.
+2. An editor left open on the current month stayed open when you switched to another month, but still saved to the current month. It now closes when the month changes.
+
+### Deviations and known gaps
+None from the design. Fixing a month has no Undo, as designed.
+
 ## Revision 2026-12-23 (3): Decision L (bar chart on Home)
 
 Step 5 of `improvement-plan.md`, CR-6. Status: **approved by human 2026-12-23**. No schema change. This replaces the v1 chart described in deviation 9 at the end of this log.

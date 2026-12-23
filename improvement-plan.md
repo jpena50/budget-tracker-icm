@@ -13,7 +13,7 @@ Fixes and upgrades from the workspace review on 2026-12-23. One step at a time, 
 | 3 | Split `screens.md` into one file per screen | done, approved 2026-12-23 |
 | 4 | Add the rest of the tests | done, approved 2026-12-23 |
 | 5 | Bar chart for spending by category | done, approved 2026-12-23 |
-| 6 | Past-month budget fixes | not started |
+| 6 | Past-month budget fixes | done, approved 2026-12-23 |
 
 ## Step 2: Fix the workflow
 - Stage 03's Inputs don't list `change-requests.md` or the current `screens.md`, but the redesign loop needs both.

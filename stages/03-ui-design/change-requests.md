@@ -1,4 +1,4 @@
-Change requests for stage 03. S6 Bills & Income: CR-1 (the 4-week view, designed as Decisions F and H), CR-2 (the 4 weeks / Month toggle, designed as Decision I and built), CR-3 (a third "Pay period" view, designed as Decision J and built), CR-4 (one-time income and settled-row navigation, designed as Decision K and built), and CR-5 (delete or skip a single bill occurrence, cancelled). S1 Home: CR-6 (bar chart, designed as Decision L and built).
+Change requests for stage 03. S6 Bills & Income: CR-1 (the 4-week view, designed as Decisions F and H), CR-2 (the 4 weeks / Month toggle, designed as Decision I and built), CR-3 (a third "Pay period" view, designed as Decision J and built), CR-4 (one-time income and settled-row navigation, designed as Decision K and built), and CR-5 (delete or skip a single bill occurrence, cancelled). S1 Home: CR-6 (bar chart, designed as Decision L and built). S4 Budgets: CR-7 (fix a past month's budget, designed as Decision M and built).
 
 _How a request moves from **requested** to **done** is in `/CONTEXT.md` under "Loops". The older entries below say to archive `screens.md` before changing it. Don't do that any more: git keeps the history. `screens.md` is now an index, and the Decisions are in `output/screens/decisions.md`._
 
@@ -214,3 +214,26 @@ The human answered Decision C with "I prefer bars", but the first build had the 
 
 ### Open questions
 None. The choices the request left open are listed as defaults in Decision L.
+
+---
+
+## CR-7: Correct a past month's budget
+
+_Written 2026-12-23 for step 6 of `improvement-plan.md` · Requested by the human in Decision D (2026-11-22) · Status: **done**: designed as Decision M, built in stage 04 and approved by the human 2026-12-23_
+
+### Why
+The human answered Decision D with "there should be an option to override this to allow fixes if there is an error in the previous month." The first build left it out, so a wrong budget in a past month can't be corrected.
+
+### What the human asked for
+- A way to correct the budget of a past month on Budgets (S4).
+
+### What should stay the same
+- Past months are read-only unless you choose to fix one.
+- Editing the current month, the shape of the data, and every other screen.
+
+### Questions settled with the human (2026-12-23)
+1. **Which months does a fix change?** Choose each time: only that month, or that month and later ones.
+2. **How do you start a fix?** A "Fix a budget" link first, then the Edit buttons appear.
+
+### Note for the build
+- `stages/02-data-model/output/schema.md` says a budget change is always written to the *current* month's record. Corrected 2026-12-23, with the human's approval, to allow fixes. The fields don't change.

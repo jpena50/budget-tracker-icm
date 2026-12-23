@@ -180,7 +180,7 @@ input.invalid, select.invalid { border-color: var(--expense); }
 .inline-fields { display: flex; gap: 8px; }
 .inline-fields > * { flex: 1; }
 .radio { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; cursor: pointer; }
-.radio input { margin-top: 5px; width: 18px; height: 18px; accent-color: var(--accent); }
+.radio input { flex-shrink: 0; margin-top: 5px; width: 18px; height: 18px; accent-color: var(--accent); }
 .check { display: inline-flex; gap: 8px; align-items: center; cursor: pointer; min-height: 44px; }
 .check input { width: 18px; height: 18px; accent-color: var(--accent); }
 

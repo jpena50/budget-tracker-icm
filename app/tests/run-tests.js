@@ -8,7 +8,7 @@ const vm = require('vm');
 const assert = require('assert');
 
 const JS = path.join(__dirname, '..', 'js');
-const FILES = ['util.js', 'schedule.js', 'storage.js', 'ledger.js', 'recurring.js', 'sample-data.js'];
+const FILES = ['util.js', 'schedule.js', 'storage.js', 'ledger.js', 'budgets.js', 'recurring.js', 'sample-data.js'];
 const KEY = 'budget-tracker';
 
 function memoryStorage() {
@@ -182,6 +182,7 @@ const tests = {
 };
 
 Object.assign(tests, require('./schema-tests.js')({ openTab, memoryStorage, sample }));
+Object.assign(tests, require('./budget-tests.js')({ sample }));
 
 let failed = 0;
 for (const [name, fn] of Object.entries(tests)) {
