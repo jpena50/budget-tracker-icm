@@ -2,6 +2,15 @@ Stage 04 fixed three bugs on 2026-12-23 (`bugs.md` BUG-1 to BUG-3): open tabs no
 
 _Stage 04 output · 2026-11-22, last revised 2026-12-23 · Status: **approved by human 2026-12-23** (bug-fix pass). The Decision K pass was approved 2026-11-27._
 
+## Revision 2026-12-23 (2): tests for the v1 logic checks
+
+Step 4 of `improvement-plan.md`. Status: **approved by human 2026-12-23**. Only tests were added. The app's code didn't change.
+
+- `app/tests/schema-tests.js` (**new**): 28 tests of the rules and worked numbers in `schema.md`. `run-tests.js` runs them with the 12 bug tests, 40 in total. All pass.
+- The v1 log says 25 checks but names only some of them. All the named ones are covered. The rest were written from `schema.md`, so they may not match the lost scripts one for one.
+- The tests were also run on copies of the app with mistakes added on purpose, to confirm they fail when the math is wrong.
+- **Not covered:** the screens, and the Bills & Income week, month and pay period math from the later revisions below.
+
 ## Revision 2026-12-23: bug fixes (BUG-1 to BUG-3)
 
 | File | Change |

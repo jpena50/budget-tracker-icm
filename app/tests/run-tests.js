@@ -181,6 +181,8 @@ const tests = {
   },
 };
 
+Object.assign(tests, require('./schema-tests.js')({ openTab, memoryStorage, sample }));
+
 let failed = 0;
 for (const [name, fn] of Object.entries(tests)) {
   try { fn(); console.log('pass  ' + name); }
