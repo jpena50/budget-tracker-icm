@@ -18,6 +18,9 @@
     listeners: [],
   };
 
+  // The text this tab last read or wrote. If the stored text differs, another tab saved since.
+  let lastRaw = null;
+
   function defaultCategories() {
     const expense = [
       ['cat_groceries', 'Groceries'], ['cat_rent', 'Rent/Housing'], ['cat_gas', 'Gas'],
@@ -85,6 +88,38 @@
     return null;
   }
 
+  function isCents(n, min) { return Number.isInteger(n) && n >= min; }
+
+  function validSchedule(s) {
+    if (!s || !U.isValidISO(s.anchorDate)) return false;
+    const isDay = (n) => Number.isInteger(n) && n >= 1 && n <= 31;
+    if (s.frequency === 'weekly' || s.frequency === 'biweekly') return true;
+    if (s.frequency === 'monthly') return isDay(s.dayOfMonth);
+    return s.frequency === 'semimonthly' && Array.isArray(s.semimonthlyDays) &&
+      s.semimonthlyDays.length === 2 && s.semimonthlyDays.every(isDay);
+  }
+
+  // Checks everything the app needs to run on a restored file. Used on restore only: on load, a
+  // stricter check could lock someone out of data that mostly works. Returns an error or null.
+  function validateDetails(doc) {
+    const s = doc.settings;
+    const bad = (list, isGood) => list.some((x) => !x || !isGood(x));
+    if (s.paySchedule != null && !validSchedule(s.paySchedule)) return 'bad pay schedule';
+    if (s.salary != null && !(isCents(s.salary.annualGrossCents, 0) && Number.isInteger(s.salary.combinedPercentBp) &&
+      ['weekly', 'biweekly', 'semimonthly', 'monthly'].includes(s.salary.frequency) && Array.isArray(s.salary.deductions) &&
+      !bad(s.salary.deductions, (d) => typeof d.name === 'string' && Number.isInteger(d.percentBp)))) return 'bad salary';
+    if (bad(doc.budgets, (b) => typeof b.categoryId === 'string' && U.isValidISO(b.effectiveFrom) &&
+      (b.amountCents === null || isCents(b.amountCents, 1)))) return 'bad budget';
+    if (bad(doc.recurring, (r) => typeof r.id === 'string' && typeof r.name === 'string' &&
+      (r.type === 'income' || r.type === 'expense') && isCents(r.amountCents, 1) &&
+      validSchedule(r.schedule) && U.isValidISO(r.nextDueDate))) return 'bad recurring item';
+    if (bad(doc.cards, (c) => typeof c.id === 'string' && typeof c.name === 'string' && isCents(c.balanceCents, 0) &&
+      isCents(c.aprBp, 0) && U.isValidISO(c.nextInterestDate))) return 'bad card';
+    if (bad(doc.cardEvents, (e) => U.isValidISO(e.date) && Number.isInteger(e.amountCents) &&
+      isCents(e.balanceAfterCents, 0))) return 'bad card event';
+    return null;
+  }
+
   function migrate(doc) {
     let current = doc;
     while (current.schemaVersion < SCHEMA_VERSION) {
@@ -102,6 +137,7 @@
       return;
     }
     const raw = window.localStorage.getItem(KEY);
+    lastRaw = raw;
     if (raw == null) {
       store.data = defaults();
       persist(store.data);
@@ -134,16 +170,65 @@
   function persist(doc) {
     if (store.status === 'unavailable') return null; // in-memory only; banner explains why
     if (store.status === 'readonly') return 'Changes are turned off for data from a newer version.';
-    return writeKey(KEY, JSON.stringify(doc));
+    const text = JSON.stringify(doc);
+    const err = writeKey(KEY, text);
+    if (!err) lastRaw = text;
+    return err;
   }
+
+  // Picks up changes saved by another tab. Each save writes the whole document, so without this
+  // an older tab would erase whatever the other one added. Returns true if anything changed.
+  function sync() {
+    if (store.status !== 'ok') return false;
+    let raw;
+    try { raw = window.localStorage.getItem(KEY); } catch (e) { return false; }
+    // Nothing stored means browser data was cleared: keep this tab's copy, the only one left.
+    if (raw == null || raw === lastRaw) return false;
+    lastRaw = raw;
+    let doc = null;
+    try { doc = JSON.parse(raw); } catch (e) { /* handled as corrupt below */ }
+    const problem = validate(doc);
+    if (problem === 'newer') {
+      store.status = 'readonly';
+      store.data = doc;
+    } else if (problem) {
+      store.status = 'corrupt';
+      store.raw = raw;
+    } else {
+      store.data = migrate(doc);
+    }
+    return true;
+  }
+
+  function refresh() { if (sync()) notify(); }
+
+  // Identifies the saved version, so Undo can tell whether anything was saved after the delete.
+  function savedVersion() { return lastRaw; }
 
   // Apply a change atomically: mutate a copy, save it, and only then make it current.
   // If saving fails nothing changes on screen, matching the "rolled back" error state.
+  // Always starts from what's stored now, which another tab may have changed.
   function commit(mutator) {
-    if (store.status === 'readonly' || store.status === 'corrupt') return false;
+    const changedElsewhere = sync();
+    if (store.status === 'readonly' || store.status === 'corrupt') {
+      if (changedElsewhere) notify();
+      return false;
+    }
     const draft = U.clone(store.data);
-    const result = mutator(draft);
-    if (result === false) return false; // mutator decided there was nothing to do
+    let result;
+    try {
+      result = mutator(draft);
+    } catch (e) {
+      // Usually the item being edited was deleted in another tab. Nothing has been saved.
+      console.error(e);
+      store.saveError = "Your last change wasn't saved. The item may have been changed or deleted in another tab.";
+      notify();
+      return false;
+    }
+    if (result === false) { // mutator decided there was nothing to do
+      if (changedElsewhere) notify();
+      return false;
+    }
     const err = persist(draft);
     if (err) {
       store.saveError = err;
@@ -197,7 +282,11 @@
     if (problem) {
       return { ok: false, message: "That file isn't a Budget Tracker backup. Nothing was changed." };
     }
-    return replaceAll(migrate(doc)) ? { ok: true } : { ok: false, message: store.saveError };
+    const migrated = migrate(doc);
+    if (validateDetails(migrated)) {
+      return { ok: false, message: "This backup is damaged and can't be restored. Nothing was changed." };
+    }
+    return replaceAll(migrated) ? { ok: true } : { ok: false, message: store.saveError };
   }
 
   function peekBackup(text) {
@@ -216,7 +305,7 @@
   function notify() { store.listeners.forEach((fn) => fn()); }
 
   Object.assign(store, {
-    SCHEMA_VERSION, load, commit, replaceAll, startFresh, exportJSON, importJSON, peekBackup,
+    SCHEMA_VERSION, load, refresh, savedVersion, commit, replaceAll, startFresh, exportJSON, importJSON, peekBackup,
     getLastBackup, setLastBackup, onChange, defaults, validate,
   });
   BT.store = store;

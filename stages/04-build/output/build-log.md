@@ -1,6 +1,27 @@
-Stage 04 updated the app on 2026-11-27 for Decision K (CR-4): Bills & Income (S6) now shows one-time income in all three views, and tapping a settled row opens that transaction in S2 (which links back to S7). Earlier work (Decision J Pay period, Decision I Month view, Decision H week cards, CR-1, the v1 build) is unchanged.
+Stage 04 fixed three bugs on 2026-12-23 (`bugs.md` BUG-1 to BUG-3): open tabs no longer overwrite each other, Payday counts only what a card still owes, and damaged backups are refused. No design or schema change.
 
-_Stage 04 output · 2026-11-22, revised 2026-11-23, 2026-11-24 (three times) and 2026-11-27 · Status: **approved by human 2026-11-27** (Decision K pass)_
+_Stage 04 output · 2026-11-22, last revised 2026-12-23 · Status: **approved by human 2026-12-23** (bug-fix pass). The Decision K pass was approved 2026-11-27._
+
+## Revision 2026-12-23: bug fixes (BUG-1 to BUG-3)
+
+| File | Change |
+|------|--------|
+| `js/storage.js` | BUG-1: every save first picks up what another tab saved, then applies the change to that. A change that fails (e.g. the item was deleted in another tab) saves nothing and shows a message. BUG-3: restoring a backup checks bills, cards, card history, budgets, pay schedule and salary. |
+| `js/app.js` | BUG-1: the screen updates when another tab saves, or when you return to the tab. |
+| `js/ui-common.js` | BUG-1: Undo is refused if anything else was saved after the delete, because it restores the whole document. |
+| `js/ledger.js`, `js/ui-payday.js` | BUG-2: a card payment is capped at the balance plus interest due by then, minus earlier unpaid payments. A payment that would be $0 isn't listed. |
+| `tests/run-tests.js` | **New.** 12 logic tests. Run `node app/tests/run-tests.js` from the project folder. The app itself still needs no install or build. |
+
+### How it was checked
+- **Logic tests:** 7 of the 12 failed before the fixes. All 12 pass now.
+- **Browser** (headless Chrome, `file://`, sample data, 1400px): all 11 screens and the 3 Bills & Income views open. Adding through the form, Undo, and refusing a damaged backup work. 0 errors. The second tab was simulated by writing to localStorage directly. Phone width wasn't checked, and no layout changed.
+
+### Deviations and known gaps
+1. **New messages, not in screens.md:** "This backup is damaged and can't be restored. Nothing was changed.", "Couldn't undo. Something else was saved since.", and "Your last change wasn't saved. The item may have been changed or deleted in another tab."
+2. **Bills & Income and Home's "Due soon" still show the full card payment**, as screens.md says ("the item's current amount"). So they can differ from Payday when a card is almost paid off. Changing that needs a design decision.
+3. **Editing the same item in two tabs:** the last save wins for that item.
+4. **An open inline edit** (e.g. a budget amount being typed) is reset if another tab saves at that moment.
+5. The stricter backup check runs on restore only, not on load, so it can't lock anyone out of existing data.
 
 ## Revision 2026-11-27: Decision K (S6 one-time income, settled rows open S2)
 

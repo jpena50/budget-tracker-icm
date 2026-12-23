@@ -34,9 +34,14 @@
 
   // Delete with a 4-second Undo (decision E). Undo restores the snapshot taken before the delete.
   function deleteWithUndo(message, mutator) {
+    BT.store.refresh(); // so the snapshot includes anything another tab saved
     const before = U.clone(BT.store.data);
     if (!BT.store.commit(mutator)) return false;
+    const version = BT.store.savedVersion();
     toast(message, () => {
+      BT.store.refresh();
+      // The snapshot is the whole document, so restoring it would also erase anything saved since.
+      if (BT.store.savedVersion() !== version) { toast("Couldn't undo. Something else was saved since."); return; }
       BT.store.commit((d) => { Object.keys(d).forEach((k) => delete d[k]); Object.assign(d, U.clone(before)); });
     });
     return true;

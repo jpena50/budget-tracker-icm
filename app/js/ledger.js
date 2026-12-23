@@ -260,6 +260,27 @@
     return limit && limit < current ? limit : current;
   }
 
+  // What an unsettled occurrence will really cost. A card payment is capped at what the card owes
+  // by then: balance plus interest, minus any earlier unpaid payments (same rules as recurring.js).
+  function expectedCents(data, item, date) {
+    const card = item.cardId ? data.cards.find((c) => c.id === item.cardId) : null;
+    if (!card) return item.amountCents;
+    let balance = card.balanceCents;
+    let interestDate = card.nextInterestDate;
+    let d = item.nextDueDate;
+    for (let guard = 0; d && guard < 1200; guard++) {
+      while (interestDate && interestDate <= d) {
+        balance += Math.round((balance * card.aprBp) / 120000);
+        interestDate = S.after(item.schedule, interestDate);
+      }
+      const payment = Math.min(item.amountCents, balance);
+      if (d >= date) return payment;
+      balance -= payment;
+      d = S.after(item.schedule, d);
+    }
+    return item.amountCents;
+  }
+
   // ---------- US-8 Payday ----------
   function payday(data, today) {
     const sched = data.settings.paySchedule;
@@ -269,22 +290,25 @@
     const windowEnd = U.addDays(nextPayday, -1);
 
     const bills = [];
+    const addUnpaid = (item, date, overdue) => {
+      const cents = expectedCents(data, item, date);
+      if (cents > 0) bills.push({ item, date, paid: false, overdue, tx: null, cents }); // $0 = card already paid off
+    };
     for (const item of data.recurring) {
       if (item.type !== 'expense' || !item.active) continue;
       // Earlier manual occurrences still unsettled count as overdue bills.
       let d = item.nextDueDate;
-      while (d && d < lastPayday && item.mode === 'manual' && bills.length < 500) {
-        bills.push({ item, date: d, paid: false, overdue: true, tx: null });
+      let guard = 0;
+      while (d && d < lastPayday && item.mode === 'manual' && guard++ < 500) {
+        addUnpaid(item, d, true);
         d = S.after(item.schedule, d);
       }
       for (const occ of S.between(item.schedule, lastPayday, windowEnd)) {
         const tx = settledTx(data, item.id, occ);
-        if (tx) bills.push({ item, date: occ, paid: true, overdue: false, tx });
+        if (tx) bills.push({ item, date: occ, paid: true, overdue: false, tx, cents: tx.amountCents });
         // Before the pointer without a transaction = settled some other way (e.g. a deleted
         // auto-added transaction). It isn't owed, so leave it out.
-        else if (occ >= item.nextDueDate) {
-          bills.push({ item, date: occ, paid: false, overdue: occ < today, tx: null });
-        }
+        else if (occ >= item.nextDueDate) addUnpaid(item, occ, occ < today);
       }
     }
     bills.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
@@ -292,7 +316,7 @@
     // Q1: money in minus money out since the last payday.
     const recent = txBetween(data, lastPayday, today);
     const available = sumBy(recent, 'income') - sumBy(recent, 'expense');
-    const stillDue = bills.filter((b) => !b.paid).reduce((s, b) => s + b.item.amountCents, 0);
+    const stillDue = bills.filter((b) => !b.paid).reduce((s, b) => s + b.cents, 0);
     return {
       lastPayday, nextPayday, daysUntil: U.daysBetween(today, nextPayday),
       bills, available, stillDue, unpaidCount: bills.filter((b) => !b.paid).length,

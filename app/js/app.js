@@ -158,6 +158,9 @@
     runCatchUp();
     BT.store.onChange(() => { if (state.rendered) render(); });
     window.addEventListener('hashchange', route);
+    // Show changes made in another tab. 'storage' may not fire on file://, so also check on return.
+    window.addEventListener('storage', BT.store.refresh);
+    window.addEventListener('focus', BT.store.refresh);
     route();
     watchMidnight();
   }

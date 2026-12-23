@@ -7,7 +7,7 @@
   const h = U.h;
 
   function billRow(bill, today) {
-    const { item, date, paid, overdue, tx } = bill;
+    const { item, date, paid, overdue, tx, cents } = bill;
     let status;
     if (paid) status = [ui.tag('Paid', 'paid'), h('span', { class: 'muted small' }, ' Paid ' + U.shortDate(tx.date))];
     else if (overdue) status = ui.tag('Overdue', 'overdue');
@@ -19,7 +19,7 @@
         h('div', { class: 'row', style: { justifyContent: 'flex-start', flexWrap: 'wrap' } }, h('strong', null, item.name), status),
         h('div', { class: 'small muted' }, U.longDate(date))),
       h('div', { class: 'actions' },
-        h('span', { class: 'num' }, U.formatMoney(paid ? tx.amountCents : item.amountCents)),
+        h('span', { class: 'num' }, U.formatMoney(cents)),
         canMark ? h('button', { class: 'btn small secondary', onclick: () => BT.dialogs.markPaid(item.id) }, 'Mark paid') : null));
   }
 
