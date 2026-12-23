@@ -1,4 +1,4 @@
-Change requests for stage 03. S6 Bills & Income: CR-1 (the 4-week view, designed as Decisions F and H), CR-2 (the 4 weeks / Month toggle, designed as Decision I and built), CR-3 (a third "Pay period" view, designed as Decision J and built), CR-4 (one-time income and settled-row navigation, designed as Decision K and built), and CR-5 (delete or skip a single bill occurrence, cancelled). S1 Home: CR-6 (bar chart, designed as Decision L and built). S4 Budgets: CR-7 (fix a past month's budget, designed as Decision M and built).
+Change requests for stage 03. S6 Bills & Income: CR-1 (the 4-week view, designed as Decisions F and H), CR-2 (the 4 weeks / Month toggle, designed as Decision I and built), CR-3 (a third "Pay period" view, designed as Decision J and built), CR-4 (one-time income and settled-row navigation, designed as Decision K and built), and CR-5 (delete or skip a single bill occurrence, cancelled). S1 Home: CR-6 (bar chart, designed as Decision L and built). S4 Budgets: CR-7 (fix a past month's budget, designed as Decision M and built). S6 and S1: CR-8 (cap card payments at what's owed, designed as Decision N and built).
 
 _How a request moves from **requested** to **done** is in `/CONTEXT.md` under "Loops". The older entries below say to archive `screens.md` before changing it. Don't do that any more: git keeps the history. `screens.md` is now an index, and the Decisions are in `output/screens/decisions.md`._
 
@@ -237,3 +237,21 @@ The human answered Decision D with "there should be an option to override this t
 
 ### Note for the build
 - `stages/02-data-model/output/schema.md` says a budget change is always written to the *current* month's record. Corrected 2026-12-23, with the human's approval, to allow fixes. The fields don't change.
+
+---
+
+## CR-8: Card payments show only what the card owes
+
+_Written 2026-12-23 from the open question in `improvement-plan.md` · Requested by the human · Status: **done**: designed as Decision N, built in stage 04 and approved by the human 2026-12-23_
+
+### Why
+When a card owes less than its monthly payment, Payday shows what will really be paid (since the BUG-2 fix), but Bills & Income and Home's "Due soon" still show the full payment. Bills & Income also keeps listing payments after the card would be paid off, so its bills are overstated and Net is too low.
+
+### What the human asked for
+- Cap card payments at what's owed on Bills & Income (S6) and Home's "Due soon" (S1), as Payday does.
+
+### What should stay the same
+- What gets recorded when a payment posts or is marked paid, rows that are already paid, the schema, and every other screen.
+
+### Questions settled with the human (2026-12-23)
+1. **Is it OK that later payments disappear if the card is still being used?** Yes. The human chose the cap after this was explained.

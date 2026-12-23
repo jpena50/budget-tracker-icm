@@ -122,9 +122,9 @@
   function dueSoonCard(data, today) {
     const rows = L.dueSoon(data, today, 5);
     const body = rows.length
-      ? rows.map(({ item, date, overdue }) => h('div', { class: 'list-row' },
+      ? rows.map(({ item, date, overdue, cents }) => h('div', { class: 'list-row' },
         h('div', { class: 'grow' }, h('div', { class: 'ellipsis' }, h('strong', null, item.name)),
-          h('div', { class: 'small' }, ui.amount(item.amountCents, item.type), ' ',
+          h('div', { class: 'small' }, ui.amount(cents, item.type), ' ',
             overdue ? ui.tag('Overdue', 'overdue') : ui.tag('Due ' + U.shortDate(date)))),
         item.mode === 'manual'
           ? h('div', { class: 'actions' }, h('button', {

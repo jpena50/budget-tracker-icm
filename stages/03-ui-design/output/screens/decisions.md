@@ -89,3 +89,12 @@ This is a good idea, keep it.
   5. The note about past months moves from the bottom of the list into the summary card, so the button is visible without scrolling.
   6. There is no Undo or "corrected" mark. To reverse a fix, fix the month again.
 - Unchanged: editing the current month, future months (not editable), the shape of the data (no `schemaVersion` change), and every other screen. Home's budgets card shows corrected amounts for past months without any change to it.
+
+**N. Card payments are capped at what the card owes on every screen.** _(CR-8, 2026-12-23; the human chose the cap and accepted the defaults the same day.)_
+- S6 (all three views and the Overdue group) and S1 "Due soon" show the same amount S9 Payday already does: the monthly payment, or what the card will owe on that date if that's less. Totals follow the row amounts.
+- S6 doesn't list payments after the card would be paid off.
+- **Known limit:** the app doesn't track card purchases, so this assumes no new charges. If the card is still being used, later payments can be missing until its balance is updated in S10.
+- **Defaults I chose, accepted by the human 2026-12-23:**
+  1. The last payment's note in S6 reads "Final payment for Main Card" instead of "Payment for Main Card". It also shows when the last payment happens to be the full amount. Home and Payday don't get this note.
+  2. S8 Mark paid still opens with the regular payment filled in. Its hint already says how much will really be recorded.
+- Unchanged: what gets recorded, paid rows, S7, S8, S9, S10, and the schema.

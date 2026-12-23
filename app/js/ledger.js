@@ -128,7 +128,11 @@
     const out = [];
     for (const item of data.recurring) {
       if (item.mode !== 'manual' || !item.active) continue;
-      for (const occ of unsettled(item, today)) if (occ.overdue) out.push({ item, date: occ.date });
+      for (const occ of unsettled(item, today)) {
+        if (!occ.overdue) continue;
+        const { cents, final } = expectedPayment(data, item, occ.date);
+        if (cents > 0) out.push({ item, date: occ.date, cents, final }); // $0 = card already paid off
+      }
     }
     return out.sort((a, b) => (a.date < b.date ? -1 : 1));
   }
@@ -137,8 +141,8 @@
   function dueSoon(data, today, limit) {
     const rows = data.recurring.filter((r) => r.active).map((item) => {
       const occ = item.mode === 'manual' ? unsettled(item, today)[0] : { date: item.nextDueDate, overdue: false };
-      return { item, date: occ.date, overdue: occ.overdue };
-    });
+      return { item, date: occ.date, overdue: occ.overdue, cents: expectedPayment(data, item, occ.date).cents };
+    }).filter((r) => r.cents > 0);
     rows.sort((a, b) => (a.overdue !== b.overdue ? (a.overdue ? -1 : 1) : a.date < b.date ? -1 : 1));
     return rows.slice(0, limit);
   }
@@ -179,9 +183,10 @@
       let guard = 0;
       while (d && d < from && guard++ < 2000) d = S.after(item.schedule, d);
       while (d && d <= to && guard++ < 2000) {
-        if (!settledTx(data, item.id, d)) {
+        const { cents, final } = expectedPayment(data, item, d);
+        if (cents > 0 && !settledTx(data, item.id, d)) { // $0 = the card is paid off by then (Decision N)
           rows.push({
-            item, name: item.name, date: d, type: item.type, cents: item.amountCents, tx: null,
+            item, name: item.name, date: d, type: item.type, cents, final, tx: null,
             status: item.mode === 'manual' && d < today ? 'overdue' : 'upcoming',
           });
         }
@@ -262,9 +267,10 @@
 
   // What an unsettled occurrence will really cost. A card payment is capped at what the card owes
   // by then: balance plus interest, minus any earlier unpaid payments (same rules as recurring.js).
-  function expectedCents(data, item, date) {
+  // `final` marks the payment that brings the card to $0.
+  function expectedPayment(data, item, date) {
     const card = item.cardId ? data.cards.find((c) => c.id === item.cardId) : null;
-    if (!card) return item.amountCents;
+    if (!card) return { cents: item.amountCents, final: false };
     let balance = card.balanceCents;
     let interestDate = card.nextInterestDate;
     let d = item.nextDueDate;
@@ -274,11 +280,11 @@
         interestDate = S.after(item.schedule, interestDate);
       }
       const payment = Math.min(item.amountCents, balance);
-      if (d >= date) return payment;
       balance -= payment;
+      if (d >= date) return { cents: payment, final: payment > 0 && balance <= 0 };
       d = S.after(item.schedule, d);
     }
-    return item.amountCents;
+    return { cents: item.amountCents, final: false };
   }
 
   // ---------- US-8 Payday ----------
@@ -291,7 +297,7 @@
 
     const bills = [];
     const addUnpaid = (item, date, overdue) => {
-      const cents = expectedCents(data, item, date);
+      const { cents } = expectedPayment(data, item, date);
       if (cents > 0) bills.push({ item, date, paid: false, overdue, tx: null, cents }); // $0 = card already paid off
     };
     for (const item of data.recurring) {

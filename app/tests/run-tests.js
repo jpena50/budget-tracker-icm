@@ -183,6 +183,7 @@ const tests = {
 
 Object.assign(tests, require('./schema-tests.js')({ openTab, memoryStorage, sample }));
 Object.assign(tests, require('./budget-tests.js')({ sample }));
+Object.assign(tests, require('./card-payment-tests.js')({ cardOwing }));
 
 let failed = 0;
 for (const [name, fn] of Object.entries(tests)) {

@@ -38,4 +38,4 @@ Fixes and upgrades from the workspace review on 2026-12-23. One step at a time, 
 - Decision D in `stages/03-ui-design/output/screens/decisions.md`: the human asked for a way to correct a past month's budget. Design it first: how it works, and what it writes to the budget history.
 
 ## Open question (decide any time after step 2)
-- Should Bills & Income and Home's "Due soon" cap a card payment at what's owed, as Payday now does? (Needs a small design change.)
+- Should Bills & Income and Home's "Due soon" cap a card payment at what's owed, as Payday now does? (Needs a small design change.) **Decided 2026-12-23: yes.** Done as CR-8 in `stages/03-ui-design/change-requests.md`.

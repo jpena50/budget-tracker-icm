@@ -16,7 +16,7 @@
 5. **Spending by category card** (US-5, Decision L): title "Where money went", then one row per category, largest first: category name · amount · share (e.g. "Groceries  $396.02  20%"), with a horizontal bar (SVG, accent color) under the text. The largest category's bar fills the width and the others are drawn in proportion to it. Link "See transactions →" → S3 for that month.
 6. **Budgets card** (US-3): up to 5 budgeted categories, most-used first, each as a progress bar with "$53.98 left of $450.00" or "$40.00 over budget". Link "All budgets →" → S4.
 7. **This month vs last card** (US-6, short form): Income, Spent, Net with Δ, e.g. "Spent  $1,280.10 vs $2,481.64  −$1,201.54 / −48%". Link "Full comparison →" → S5.
-8. **Due soon card** (US-7): next 5 unsettled recurring items (overdue first). Each row: name · amount · tag (`Overdue` / `Due Nov 25`) · **Mark paid** button for manual items (opens S8). Link "All bills & income →" → S6.
+8. **Due soon card** (US-7): next 5 unsettled recurring items (overdue first). Each row: name · amount (a card payment is capped at what the card owes, as in S6, Decision N) · tag (`Overdue` / `Due Nov 25`) · **Mark paid** button for manual items (opens S8). Link "All bills & income →" → S6.
 9. **Debt card** (US-10): "Total card debt: $2,822.02" + "Interest this month: $XX.XX". Link "Cards →" → S10. Hidden if there are no cards.
 
 **Desktop (≥700px):** Totals card spans both columns. Left column: Payday, Due soon, Debt. Right column: Spending chart, Budgets, Compare.

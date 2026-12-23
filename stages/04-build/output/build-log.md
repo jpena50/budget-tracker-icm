@@ -2,6 +2,24 @@ Stage 04 fixed three bugs on 2026-12-23 (`bugs.md` BUG-1 to BUG-3): open tabs no
 
 _Stage 04 output · 2026-11-22, last revised 2026-12-23 · Status: **approved by human 2026-12-23** (bug-fix pass). The Decision K pass was approved 2026-11-27._
 
+## Revision 2026-12-23 (5): Decision N (card payments capped at what's owed)
+
+CR-8. Status: **approved by human 2026-12-23**. No schema change. This closes known gap 2 of the bug-fix revision below.
+
+| File | Change |
+|------|--------|
+| `js/ledger.js` | Payday's calculation of what a card payment will really be is now also used by Bills & Income, its Overdue group, and "Due soon". It also says which payment is the last one. Payments of $0 are left out. |
+| `js/ui-home.js`, `js/ui-recurring.js`, `js/ui-recurring-month.js` | Show that amount, and "Final payment for {card}" in Bills & Income. |
+| `tests/card-payment-tests.js` | **New.** 9 tests, run by `run-tests.js`. |
+
+### How it was checked
+- **Logic tests:** all 59 pass (50 earlier, 9 new). One checks that the amounts shown match what the app then posts.
+- **Browser** (headless Chrome, `file://`, sample data with Main Card owing $30.00, today = 2026-11-22): Home, the 3 Bills & Income views and Payday at 1280px, and Month at 390px. Also Mark paid, which recorded $30.00 and stopped the bill. 0 errors.
+
+### Deviations and known gaps
+1. No deviations from the design.
+2. As designed, later payments are missing if the card is still being used and its balance isn't updated.
+
 ## Revision 2026-12-23 (4): Decision M (fix a past month's budget)
 
 Step 6 of `improvement-plan.md`, CR-7. Status: **approved by human 2026-12-23**. The shape of the data didn't change. The budget rule in `schema.md` was corrected to allow fixes, with the human's approval.

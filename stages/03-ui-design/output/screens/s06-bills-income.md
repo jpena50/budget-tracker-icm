@@ -24,9 +24,13 @@
 ## What rows appear (one row per occurrence)
 Recurring rows are grouped by the occurrence's **due date** (`occurrenceDate`), not the date it was paid. One-time income rows are sorted by their transaction `date`.
 1. **Settled recurring occurrences:** every transaction with a `recurringId` whose `occurrenceDate` falls in the window. These include stopped items, so the past stays accurate. The row shows the **transaction's actual amount**.
-2. **Unsettled recurring occurrences:** for each **active** item, every schedule date from its `nextDueDate` onward that falls in the window. The row shows the item's **current amount**. A weekly or bi-weekly item gets one row per date.
+2. **Unsettled recurring occurrences:** for each **active** item, every schedule date from its `nextDueDate` onward that falls in the window. The row shows the item's **current amount**, except for card payments (see below). A weekly or bi-weekly item gets one row per date.
 3. Past occurrences with no transaction and dated before the item's `nextDueDate` are **not shown**. Examples: an auto-added transaction the user deleted, or dates before the item existed. Past weeks show only what actually happened.
 4. **One-time income transactions:** any `Transaction` with `type: "income"` and `recurringId: null` whose `date` falls in the window. These rows are always settled; no "unsettled" state applies. The row shows the transaction's actual amount. Applies to all three views (4 weeks, Month, Pay period). One-time expense transactions are not shown (they belong in S3 Transactions).
+
+**Card payments are capped at what the card owes** _(Decision N; applies to all three views and the Overdue group)_. An unsettled card payment shows the smaller of the monthly payment and what the card will owe on that date: the balance plus interest up to then, minus any earlier unpaid payments. This is the same amount S9 Payday shows. Once the card would be paid off, later payments are **not shown**. It assumes no new charges on the card. Updating the balance in S10 updates the rows.
+
+Example: Main Card owes $30.00 at 24.99%, and the payment is $100.00 a month. The next payment shows −$30.62, and there are no payment rows after it.
 
 ## Row status (exactly one per row)
 | Status | When | Shown as |
@@ -42,7 +46,7 @@ Recurring rows are grouped by the occurrence's **due date** (`occurrenceDate`), 
 ## Row content
 `Fri Nov 27   Paycheck   +$1,600.00   [status]   [Mark …]`
 - Weekday + date (muted, tabular) · name (bold) · amount with sign and color (income `+` in `--income`, bill `−` in `--expense`) · status · optional button.
-- Card payments: muted second line "Payment for **Main Card**" (link → S10). Paycheck created by S12: muted "From salary calculator".
+- Card payments: muted second line "Payment for **Main Card**" (link → S10). On the unsettled payment that brings the card to $0, it reads "Final payment for **Main Card**" (Decision N). Paycheck created by S12: muted "From salary calculator".
 - **Tap behavior:** tapping a row (not its button): **settled** rows (status `Auto-added`, `Paid`, `Received`, or `One-time`) open **S2** (the transaction editor) for that specific transaction. **Unsettled** rows (status `Upcoming` or `Overdue`) open **S7** for that recurring item. A transaction-backed row from a stopped item opens S2. One-time income rows always open S2.
 
 ## Totals

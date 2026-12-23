@@ -42,7 +42,7 @@
       h('div', { class: 'm-amount' }, ui.amount(row.cents, row.type)),
       h('div', { class: 'm-status small' }, s6.statusEl(row)),
       h('div', { class: 'm-action' }, s6.canMark(row) ? s6.markButton(item) : null),
-      h('div', { class: 'm-note' }, s6.noteLines(data, item)));
+      h('div', { class: 'm-note' }, s6.noteLines(data, row)));
   }
 
   function todayMarker(today) {

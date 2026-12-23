@@ -63,12 +63,13 @@
   }
 
   // Muted extra line(s): "Payment for Main Card" / "From salary calculator".
-  function noteLines(data, item) {
+  function noteLines(data, row) {
+    const item = row.item;
     if (!item) return null; // one-time income row
     const card = item.cardId ? data.cards.find((c) => c.id === item.cardId) : null;
     const fromSalary = data.settings.salary && data.settings.salary.paycheckRecurringId === item.id;
     return [
-      card ? h('div', { class: 'small muted occ-note' }, 'Payment for ',
+      card ? h('div', { class: 'small muted occ-note' }, row.final ? 'Final payment for ' : 'Payment for ',
         h('a', { href: '#/cards', onclick: (e) => e.stopPropagation() }, card.name)) : null,
       fromSalary ? h('div', { class: 'small muted occ-note' }, 'From salary calculator') : null,
     ];
@@ -93,7 +94,7 @@
       h('div', { class: 'grow' },
         h('strong', { class: 'occ-name' }, row.name),
         h('div', { class: 'small' }, statusEl(row)),
-        noteLines(data, item)),
+        noteLines(data, row)),
       h('div', { class: 'actions occ-actions' }, ui.amount(row.cents, row.type), canMark(row) ? markButton(item) : null));
   }
 
@@ -126,11 +127,11 @@
   function overdueGroup(data, today) {
     const list = L.overdueManual(data, today);
     if (!list.length) return null;
-    const total = list.reduce((s, o) => s + (o.item.type === 'income' ? o.item.amountCents : -o.item.amountCents), 0);
+    const total = list.reduce((s, o) => s + (o.item.type === 'income' ? o.cents : -o.cents), 0);
     return h('div', { class: 'card' },
       h('div', { class: 'week-head' }, h('h2', null, 'Overdue'), signedTotal(total)),
-      list.map(({ item, date }) => occurrenceRow(data, {
-        item, name: item.name, date, type: item.type, cents: item.amountCents, tx: null, status: 'overdue',
+      list.map(({ item, date, cents, final }) => occurrenceRow(data, {
+        item, name: item.name, date, type: item.type, cents, final, tx: null, status: 'overdue',
       })));
   }
 
@@ -151,7 +152,7 @@
         ui.amount(row.cents, row.type)),
       h('div', { class: 'wr-line wr-status small' },
         h('span', null, statusEl(row)), canMark(row) ? markButton(item) : null),
-      noteLines(data, item));
+      noteLines(data, row));
   }
 
   function weekCard(data, weekFrom, rows, today) {
