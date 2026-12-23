@@ -10,7 +10,9 @@ Decide every screen and interaction in words before writing code.
 | `../02-data-model/output/schema.md` | What data each screen shows |
 | `/_shared/style-guide.md`           | Look and feel               |
 | `change-requests.md`                | **Changes only:** what the human asked for |
-| `output/screens.md`                 | **Changes only:** the current approved design |
+| `output/screens.md`                 | **Changes only:** index of the approved design |
+| `output/screens/shared.md`, `output/screens/decisions.md` | **Changes only:** rules for every screen, and past decisions |
+| `output/screens/s##-*.md`           | **Changes only:** just the screens the change touches (S6 has two files) |
 
 Do NOT read sample-data.json here — the schema is enough.
 
@@ -18,11 +20,11 @@ Do NOT read sample-data.json here — the schema is enough.
 If `change-requests.md` has an entry marked **requested** or **needs refinement**, follow "Change". If `output/screens.md` doesn't exist yet, follow "First design". Otherwise stop and tell the human there's nothing to design.
 
 ### Change
-1. Check that the current `output/screens.md` is committed in git. If not, ask the human first: git is the only copy of the old version. Don't save copies in `_archive/`.
+1. Check that the current `output/screens.md` and `output/screens/` are committed in git. If not, ask the human first: git is the only copy of the old version. Don't save copies in `_archive/`.
 2. Settle the entry's open questions with the human.
 3. If it needs a change to the data's shape, stop and say stage 02 must run first.
-4. Edit `output/screens.md` in place, only where the change needs it. Record it under the next free Decision letter.
-5. When the human approves, set the entry's status to **designed**, with the Decision letter and date.
+4. Edit the affected files in `output/screens/` in place, only where the change needs it. Record it in `output/screens/decisions.md` under the next free Decision letter.
+5. When the human approves, add a line to the approval history in `output/screens.md` and set the entry's status to **designed**, with the Decision letter and date.
 
 ### First design
 1. List the screens (likely: Dashboard, Add/Edit Transaction, Transactions list, Budgets, Settings/Backup).
@@ -35,7 +37,10 @@ If `change-requests.md` has an entry marked **requested** or **needs refinement*
 4. Include a simple ASCII wireframe per screen.
 
 ## Outputs
-- `output/screens.md` — one section per screen as above, plus a navigation map
+- `output/screens.md` — short index: the list of files, approval history, story coverage
+- `output/screens/s##-<name>.md` — one file per screen as above. Split a screen in two if it passes ~300 lines
+- `output/screens/shared.md` — rules for every screen, plus a navigation map
+- `output/screens/decisions.md` — design decisions, by letter
 - `change-requests.md` — for a change: the entry's status and the answers to its open questions
 
 ## Done when

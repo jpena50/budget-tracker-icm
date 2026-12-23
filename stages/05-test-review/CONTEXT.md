@@ -14,7 +14,7 @@ Run this stage in a **new session** so you have no memory of building it.
 | `../04-build/output/build-log.md` | Known gaps and deviations |
 | `output/bugs.md` | **If it exists:** bugs found earlier |
 
-Do NOT read the design (`screens.md`) or schema. Test against what the user asked for, not what was built.
+Do NOT read the design (`screens.md` or `screens/`) or schema. Test against what the user asked for, not what was built.
 
 ## Process
 1. For every user story (US-#), check each acceptance criterion: **Pass / Fail / Can't tell**.

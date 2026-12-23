@@ -8,7 +8,10 @@ Write the working app in `/app`, exactly as designed.
 |------|-----|
 | `../02-data-model/output/schema.md` | Data shape and storage |
 | `../02-data-model/output/sample-data.json` | For a "Load sample data" button |
-| `../03-ui-design/output/screens.md` | What to build |
+| `../03-ui-design/output/screens.md` | Index of the design: shows which files to open |
+| `../03-ui-design/output/screens/shared.md` | Rules for every screen, navigation |
+| `../03-ui-design/output/screens/s##-*.md` | What to build. **Bug fixes and changes:** only the screens the job touches (S6 has two files) |
+| `../03-ui-design/output/screens/decisions.md` | **Changes only:** the change request's Decision |
 | `/_shared/conventions.md` | Code rules |
 | `/_shared/style-guide.md` | Colors, type, spacing |
 | `../05-test-review/output/bugs.md` | **If it exists:** bugs to fix |
@@ -34,7 +37,7 @@ If none applies, stop and tell the human there's nothing to build.
 3. Log what you did. When the human approves, mark each bug fixed in `bugs.md`, with the date.
 
 ### Approved change
-1. Read the change request and its Decision in screens.md. Build one change request at a time. If the design leaves something open, ask.
+1. Read the change request and its Decision in `decisions.md`. Build one change request at a time. If the design leaves something open, ask.
 2. Change only the files it needs. If it changes logic, add tests. Run `node app/tests/run-tests.js`; every test must pass.
 3. Open the affected screens and check them, plus any screen that shares the changed code.
 4. Log what you did. After the human's review, set the change request's status to **done**, or to **needs refinement** with what's wrong.

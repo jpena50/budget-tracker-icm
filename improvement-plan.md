@@ -10,7 +10,7 @@ Fixes and upgrades from the workspace review on 2026-12-23. One step at a time, 
 |---|---|---|
 | 1 | Fix the three bugs in `stages/05-test-review/output/bugs.md` and save tests for them | done, approved 2026-12-23 |
 | 2 | Fix the workflow | done, approved 2026-12-23 |
-| 3 | Split `screens.md` into one file per screen | not started |
+| 3 | Split `screens.md` into one file per screen | done, approved 2026-12-23 |
 | 4 | Add the rest of the tests | not started |
 | 5 | Bar chart for spending by category | not started |
 | 6 | Past-month budget fixes | not started |
@@ -32,10 +32,10 @@ Fixes and upgrades from the workspace review on 2026-12-23. One step at a time, 
 - The v1 build log describes 25 logic checks whose scripts were never saved. Rebuild them in `app/tests/`.
 
 ## Step 5: Bar chart
-- Decision C in `screens.md`: the human wrote "I prefer bars", but the donut was built.
+- Decision C in `stages/03-ui-design/output/screens/decisions.md`: the human wrote "I prefer bars", but the donut was built.
 
 ## Step 6: Past-month budget fixes
-- Decision D in `screens.md`: the human asked for a way to correct a past month's budget. Design it first: how it works, and what it writes to the budget history.
+- Decision D in `stages/03-ui-design/output/screens/decisions.md`: the human asked for a way to correct a past month's budget. Design it first: how it works, and what it writes to the budget history.
 
 ## Open question (decide any time after step 2)
 - Should Bills & Income and Home's "Due soon" cap a card payment at what's owed, as Payday now does? (Needs a small design change.)

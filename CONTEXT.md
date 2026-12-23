@@ -13,7 +13,7 @@ If the human asks for a step in `improvement-plan.md`, do that step instead of t
 |---|-------|----------|------------|
 | 01 | requirements | `output/spec.md` | 02, 03, 05 |
 | 02 | data-model | `output/schema.md`, `output/sample-data.json` | 03, 04 |
-| 03 | ui-design | `output/screens.md` (and `change-requests.md`) | 04, 05 |
+| 03 | ui-design | `output/screens.md` (index), `output/screens/` (and `change-requests.md`) | 04, 05 |
 | 04 | build | code in `/app`, `output/build-log.md` | 05 |
 | 05 | test-review | `output/test-report.md`, `output/bugs.md` | 04 (loop) |
 
