@@ -148,15 +148,28 @@
   // settled = linked transactions (stopped items too, so the past stays accurate);
   // unsettled = schedule dates of active items from nextDueDate on. Dates before the pointer
   // with no transaction (e.g. a deleted auto-added one) are left out, as in payday().
+  // Plus one-time income transactions by their date (Decision K). row.item is null for those,
+  // so views use row.name.
   function occurrencesBetween(data, from, to, today) {
     const items = new Map(data.recurring.map((r) => [r.id, r]));
     const rows = [];
     for (const t of data.transactions) {
-      if (!t.recurringId || !t.occurrenceDate || t.occurrenceDate < from || t.occurrenceDate > to) continue;
+      // One-time income (Decision K): always settled, placed on its own date.
+      // One-time expenses stay out of S6; they belong in S3.
+      if (!t.recurringId) {
+        if (t.type === 'income' && t.date >= from && t.date <= to) {
+          rows.push({
+            item: null, name: t.note || categoryName(data, t.categoryId), date: t.date,
+            type: t.type, cents: t.amountCents, tx: t, status: 'onetime',
+          });
+        }
+        continue;
+      }
+      if (!t.occurrenceDate || t.occurrenceDate < from || t.occurrenceDate > to) continue;
       const item = items.get(t.recurringId);
       if (!item) continue;
       rows.push({
-        item, date: t.occurrenceDate, type: t.type, cents: t.amountCents, tx: t,
+        item, name: item.name, date: t.occurrenceDate, type: t.type, cents: t.amountCents, tx: t,
         status: t.source === 'auto' ? 'auto' : 'paid',
       });
     }
@@ -168,7 +181,7 @@
       while (d && d <= to && guard++ < 2000) {
         if (!settledTx(data, item.id, d)) {
           rows.push({
-            item, date: d, type: item.type, cents: item.amountCents, tx: null,
+            item, name: item.name, date: d, type: item.type, cents: item.amountCents, tx: null,
             status: item.mode === 'manual' && d < today ? 'overdue' : 'upcoming',
           });
         }
@@ -178,7 +191,7 @@
     // Date, then income before bills, then name.
     return rows.sort((a, b) => (a.date !== b.date ? (a.date < b.date ? -1 : 1)
       : a.type !== b.type ? (a.type === 'income' ? -1 : 1)
-        : a.item.name.localeCompare(b.item.name)));
+        : a.name.localeCompare(b.name)));
   }
 
   // Income, bills, and net of a set of rows (settled rows use actual amounts, unsettled expected).

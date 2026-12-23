@@ -166,10 +166,12 @@
 
   function linkInfo(data, tx) {
     const item = data.recurring.find((r) => r.id === tx.recurringId);
-    const name = item ? item.name : 'a recurring item';
+    // The name links to S7 (Decision K), so a settled S6 row opened here can still reach its item.
+    const name = item ? h('a', { href: '#/recurring/' + encodeURIComponent(item.id) }, h('strong', null, item.name + ' →'))
+      : h('strong', null, 'a recurring item');
     const due = ' (due ' + U.shortDate(tx.occurrenceDate) + ').';
     return h('p', { class: 'muted small', style: { marginBottom: '14px' } },
-      tx.source === 'auto' ? 'Auto-added from ' : 'Marked paid for ', h('strong', null, name), due);
+      tx.source === 'auto' ? 'Auto-added from ' : 'Marked paid for ', name, due);
   }
 
   BT.dialogs = BT.dialogs || {};

@@ -45,6 +45,7 @@
 
   function statusEl(row) {
     const income = row.type === 'income';
+    if (row.status === 'onetime') return ui.tag('One-time', 'muted');
     if (row.status === 'paid') {
       const late = row.tx.date !== row.date;
       return [ui.tag(income ? 'Received' : 'Paid', 'paid'),
@@ -63,6 +64,7 @@
 
   // Muted extra line(s): "Payment for Main Card" / "From salary calculator".
   function noteLines(data, item) {
+    if (!item) return null; // one-time income row
     const card = item.cardId ? data.cards.find((c) => c.id === item.cardId) : null;
     const fromSalary = data.settings.salary && data.settings.salary.paycheckRecurringId === item.id;
     return [
@@ -72,12 +74,14 @@
     ];
   }
 
-  // Tapping a row (not its button) opens S7 for the item.
+  // Tapping a row (not its button): a settled row opens S2 for its transaction, an unsettled
+  // one opens S7 for the item (Decision K). S2 links back to S7 for recurring transactions.
   function rowProps(row, cls) {
-    const open = () => { location.hash = '#/recurring/' + row.item.id; };
+    const target = row.tx ? '#/tx/' + row.tx.id : '#/recurring/' + row.item.id;
+    const open = () => { location.hash = target; };
     return {
       class: cls + (row.tx ? ' settled' : ''), tabindex: 0, role: 'button',
-      'aria-label': 'Edit ' + row.item.name, onclick: open,
+      'aria-label': (row.tx ? 'Edit transaction: ' : 'Edit ') + row.name, onclick: open,
       onkeydown: (e) => { if (e.key === 'Enter' && e.target === e.currentTarget) open(); },
     };
   }
@@ -87,7 +91,7 @@
     return h('div', rowProps(row, 'list-row tx-row occ-row'),
       h('div', { class: 'occ-date muted' }, U.weekday(row.date) + ' ' + U.shortDate(row.date)),
       h('div', { class: 'grow' },
-        h('strong', { class: 'occ-name' }, item.name),
+        h('strong', { class: 'occ-name' }, row.name),
         h('div', { class: 'small' }, statusEl(row)),
         noteLines(data, item)),
       h('div', { class: 'actions occ-actions' }, ui.amount(row.cents, row.type), canMark(row) ? markButton(item) : null));
@@ -126,7 +130,7 @@
     return h('div', { class: 'card' },
       h('div', { class: 'week-head' }, h('h2', null, 'Overdue'), signedTotal(total)),
       list.map(({ item, date }) => occurrenceRow(data, {
-        item, date, type: item.type, cents: item.amountCents, tx: null, status: 'overdue',
+        item, name: item.name, date, type: item.type, cents: item.amountCents, tx: null, status: 'overdue',
       })));
   }
 
@@ -143,7 +147,7 @@
     return h('div', rowProps(row, 'tx-row week-row'),
       h('div', { class: 'wr-line' },
         h('span', { class: 'occ-date muted' }, cardDate(row.date, weekFrom)),
-        h('strong', { class: 'occ-name' }, item.name),
+        h('strong', { class: 'occ-name' }, row.name),
         ui.amount(row.cents, row.type)),
       h('div', { class: 'wr-line wr-status small' },
         h('span', null, statusEl(row)), canMark(row) ? markButton(item) : null),

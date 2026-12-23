@@ -1,6 +1,31 @@
-Stage 04 updated the app on 2026-11-24 for Decision J: Bills & Income (S6) has a third view, `Pay period`, with one card per paycheck showing the bills it has to cover. Earlier work (Decision I Month view, Decision H week cards, CR-1, the v1 build) is unchanged.
+Stage 04 updated the app on 2026-11-27 for Decision K (CR-4): Bills & Income (S6) now shows one-time income in all three views, and tapping a settled row opens that transaction in S2 (which links back to S7). Earlier work (Decision J Pay period, Decision I Month view, Decision H week cards, CR-1, the v1 build) is unchanged.
 
-_Stage 04 output · 2026-11-22, revised 2026-11-23 and 2026-11-24 (three times) · Status: **approved by human 2026-11-24** (Decision J pass)_
+_Stage 04 output · 2026-11-22, revised 2026-11-23, 2026-11-24 (three times) and 2026-11-27 · Status: **approved by human 2026-11-27** (Decision K pass)_
+
+## Revision 2026-11-27: Decision K (S6 one-time income, settled rows open S2)
+
+**Why:** `screens.md` was revised and approved on 2026-11-27 for CR-4 (Decision K). There was no `bugs.md` and no schema change.
+
+| File | Change |
+|------|--------|
+| `js/ledger.js` | `occurrencesBetween` also returns one-time income (`type: "income"`, `recurringId: null`) by its transaction `date`, with status `onetime`, `item: null`, and a row `name` (the note, or the category name). Every row now has `name`, and same-day sorting uses it. One-time expenses are left out. Totals pick these rows up automatically. |
+| `js/ui-recurring.js` | `One-time` status tag (muted, same style as `Auto-added`). `rowProps`: settled rows (`Auto-added`, `Paid`, `Received`, `One-time`) go to `#/tx/{id}` (S2); unsettled rows still go to `#/recurring/{id}` (S7). Rows show `row.name`. `noteLines` returns nothing for a one-time row. |
+| `js/ui-recurring-month.js` | Month rows show `row.name` (the 4 weeks and Pay period views share `weekRow`, so they pick it up too). |
+| `js/ui-transaction-form.js` | S2's link info: the item name is now a link, `Rent →`, that opens S7. One-time transactions have no link info. If the recurring item was deleted, the line still reads "a recurring item", without a link. |
+
+### How it was checked (headless Chrome, `file://`, sample data plus one no-note $25 income and one $9.99 expense on Nov 20, today = Fri 2026-11-27)
+- **Ledger:** October has exactly one one-time row, "Sold old bike" +$80.00 on Oct 12. A one-time income with no note is labeled with its category ("Income"). The one-time expense never appears. Rows stay date-sorted. Adding the $25 income raises the totals by exactly $25 and leaves Bills unchanged. The Overdue list doesn't change.
+- **Month view, October:** "Sold old bike" shows the One-time tag and the muted text, with `+$80.00` in the income color. It sits on Mon Oct 12 above Electric (income first). The month line is Income +$4,880.00 · Bills −$1,471.86 · Net +$3,408.14. That Income matches October's ledger total, which the bike was missing from before.
+- **Tap behavior:** the one-time row opens S2 for `tx_0040`, with no link info. Closing it returns to S6. The Auto-added Rent row opens S2 with "Auto-added from **Rent →** (due Oct 1)." The link opens S7 (`#/recurring/rec_rent`) and leaves only one dialog open. An unsettled row (Water) still opens S7.
+- **Other views:** 4 weeks (starting Oct 11) shows "Sold old bike" and tapping it opens S2. Pay period (Nov 13 card) includes the Nov 20 one-time row: In +$1,625.00 · Out −$213.49 · Left after bills +$1,411.51.
+- Data was in localStorage after the save. **0 errors, 0 `console.error`.** Screenshot checked at 1280px (Month view, October).
+
+### Deviations and interpretations (Decision K)
+1. **Row label when the note is empty:** the category name, as designed. If the category was deleted, it uses the existing category-name fallback.
+2. **The back limit is unchanged** (as Decision K says), so it still comes from recurring transactions only. One-time income dated before the earliest recurring transaction can't be reached in S6. It's still in S3. In the sample data this never happens.
+3. **The S2 → S7 link closes S2 without asking**, even if you've typed changes. This is how the hash router already treats a route change while a dialog is open. Save first if you want to keep the edits.
+4. **Screen reader label:** settled rows read "Edit transaction: {name}" and unsettled rows read "Edit {name}", so the two tap targets are told apart.
+5. **Testing tool changed:** gjs and Firefox are no longer on this machine, so this pass used headless Chrome. The 390px screenshot was not usable because headless Chrome draws narrow windows wider than asked. The mobile layout is unchanged because no CSS changed.
 
 ## Revision 2026-11-24 (3): Decision J (S6 Pay period view)
 

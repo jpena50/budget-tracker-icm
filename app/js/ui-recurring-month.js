@@ -37,8 +37,8 @@
     const item = row.item;
     return h('div', Object.assign(s6.rowProps(row, 'mrow'), { role: 'listitem' }),
       h('div', { class: 'm-date', 'aria-hidden': firstOfDay ? null : 'true' }, firstOfDay ? U.longDate(row.date) : ''),
-      // The row itself is the button (opens S7); listitem keeps it inside the list for screen readers.
-      h('strong', { class: 'm-name occ-name' }, item.name),
+      // The row itself is the button (S2 or S7); listitem keeps it inside the list for screen readers.
+      h('strong', { class: 'm-name occ-name' }, row.name),
       h('div', { class: 'm-amount' }, ui.amount(row.cents, row.type)),
       h('div', { class: 'm-status small' }, s6.statusEl(row)),
       h('div', { class: 'm-action' }, s6.canMark(row) ? s6.markButton(item) : null),

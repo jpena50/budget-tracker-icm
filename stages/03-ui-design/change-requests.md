@@ -1,4 +1,4 @@
-Change requests for stage 03 on S6 Bills & Income: CR-1 (the 4-week view, designed as Decisions F and H), CR-2 (the 4 weeks / Month toggle, designed as Decision I and built), and CR-3 (a third "Pay period" view, designed as Decision J and built).
+Change requests for stage 03 on S6 Bills & Income: CR-1 (the 4-week view, designed as Decisions F and H), CR-2 (the 4 weeks / Month toggle, designed as Decision I and built), CR-3 (a third "Pay period" view, designed as Decision J and built), CR-4 (one-time income and settled-row navigation, designed as Decision K and built), and CR-5 (delete or skip a single bill occurrence, cancelled).
 
 ## CR-1: S6 Bills & Income shows the next 4 weeks, grouped by week
 
@@ -125,3 +125,72 @@ The human wants to see S6 by paycheck as well as by week or month: which bills e
 
 ### Record as
 Decision **J** in screens.md: "S6 gets a third view, Pay period." Archive the current approved version to `_archive/screens-v4.md` before writing the new one.
+
+---
+
+## CR-4: S6 shows one-time income, and settled rows open the transaction editor
+
+_Written 2026-11-27 during stage 04 review · Requested by the human · Status: **done / implemented**: designed as Decision K, built in stage 04 and approved by the human 2026-11-27_
+
+### Why
+Two related gaps surfaced during real use of the Pay period view:
+
+1. **One-time income not visible.** The human added a one-time income transaction (a larger-than-usual paycheck with the difference entered as a separate transaction) and it did not appear in the Pay period view — or in the 4-week or Month views. Those views only show recurring occurrences, so any manual income transaction that has no `recurringId` is invisible in S6.
+
+2. **Editing a row's amount changes all future occurrences.** When the human taps any row in the Pay period view, S7 (the recurring item editor) opens. Editing the amount there changes `amountCents` on the recurring item, which updates the displayed amount for every unsettled future occurrence — not just the one the human wanted to fix. For a row that is already settled (auto-added or marked received), the transaction already has its own stored amount; the human should be taken to the transaction editor so only that one entry changes.
+
+### What the human asked for
+- One-time income transactions added from S2 (the Add Transaction form) should appear as rows in S6 — in the 4-week, Month, and Pay period views — when their date falls within the shown window.
+- Tapping a **settled** row (status `Auto-added` or `Paid`/`Received`) should open that specific transaction in the transaction editor (S2 edit), not S7. Only tapping an **unsettled** row should continue to open S7.
+
+### What should stay the same
+- **Data / schema:** no change. One-time transactions are already `Transaction` objects with `recurringId: null`; no new fields are needed.
+- **Unsettled rows:** tapping them still opens S7, as before.
+- **Mark paid / Mark received buttons:** unchanged. They only appear on the earliest unsettled manual occurrence.
+- **S7, S8, S9 Payday, S1 Due soon, and all other screens:** unchanged.
+- **Overdue group:** overdue items come from active manual recurring items only; one-time transactions cannot be overdue and are not shown there.
+- **Back limit:** unchanged. It is still driven by the earliest recurring transaction's due date. One-time transactions do not affect it.
+
+### Open questions for stage 03 to settle (ask the human)
+1. **Row appearance:** a one-time income row has no recurring item, so it has no schedule description or "From salary calculator" note. The name shown should be the transaction's note (if any) or its category name. Is that the right label, or should there be a visual distinction (e.g. a small "One-time" tag)?
+2. **Totals:** one-time income rows are included in the period totals (`Income · Bills · Net`) and in each pay period card's `In · Out · Left after bills`. Is that correct?
+3. **Which views:** should one-time income appear in all three S6 views (4 weeks, Month, Pay period), or only in Pay period where the human noticed the gap?
+4. **Settled row navigation:** when the human taps a settled recurring row and lands on the transaction editor, is there a way they still need to reach S7 from that row? Or is the recurring item always reachable from S7's list (`#/recurring`)?
+
+### Record as
+Decision **K** in screens.md: "S6 shows one-time income rows; settled rows open the transaction editor."
+
+---
+
+## CR-5: Delete a single bill occurrence from S6 without stopping the recurring bill
+
+_Written 2026-11-27 during stage 04 review (Decision K pass) · Requested by the human · Status: **cancelled**: withdrawn by the human 2026-11-27 before stage 03 designed it. No Decision L, no screens.md change, no code change. Kept for the record._
+
+### Why
+The human wants to remove one occurrence of a bill from Bills & Income (for example, one month's water bill that won't happen or was entered twice) without deleting or stopping the recurring bill itself. Today the only options on S7 are editing the item for every future date or stopping it.
+
+### What the human asked for
+- From S6, delete **one** bill row. The recurring bill keeps going on its schedule, and every other occurrence stays as it is.
+
+### What already works after Decision K (stage 03 should confirm this is enough for settled rows)
+- **Settled rows** (`Auto-added`, `Paid`, `Received`) open S2, which already has **Delete**. Deleting that transaction removes the row: a date before the item's `nextDueDate` with no transaction is not shown (Decision F, rule 3), and catch-up does not post it again. The recurring item is untouched.
+- So the gap is mainly the **unsettled** rows (`Upcoming`, `Overdue`). They open S7, which can only edit or stop the whole item.
+
+### What should stay the same (unless stage 03 finds a reason not to)
+- The recurring item, its amount, and its schedule. Other occurrences, S8 Mark paid, S1, S9 Payday, and the other screens.
+- Totals: a removed occurrence no longer counts in S6 totals, Payday "Bills before payday", or Home "Due soon".
+
+### Open questions for stage 03 to settle (ask the human)
+1. **Which rows:** only unsettled rows (Upcoming/Overdue), only settled ones, or both? For settled rows, is S2's existing Delete enough, or should there be a delete action directly in S6?
+2. **Wording:** "Delete this one", "Skip this one", or "Skip Dec 18"? For a bill that will never happen, "Skip" may be clearer than "Delete", because no transaction exists yet.
+3. **Where the action lives:** a button or menu on the row, an action inside S7 (e.g. "Skip only Dec 18" next to Stop), or a choice when the row is tapped ("Edit this bill" / "Skip this date")?
+4. **Which dates can be skipped:**
+   - **Only the earliest unsettled date** (the same one Mark paid acts on). This needs **no schema change**: skipping just moves `nextDueDate` to the next schedule date, the same way Mark paid does but without creating a transaction.
+   - **Any future date** (e.g. skip March while it's still November). This needs a **schema change** (e.g. a list of skipped dates on the recurring item), so stage 02 would have to run first, with a `schemaVersion` bump and a migration.
+5. **Automatic bills:** can an upcoming automatic bill be skipped before catch-up posts it? Or does the user just delete the auto-added transaction afterwards (already possible)?
+6. **Undo and confirm:** a confirm dialog, or an Undo toast like other deletes (Decision E)?
+7. **Showing skipped dates:** hide the skipped row completely, or keep it as a muted "Skipped" row so the gap is visible? Can a skip be undone later (e.g. from S7)?
+8. **Income:** does this apply to recurring income rows too (e.g. skip one paycheck)?
+
+### Record as
+Decision **L** in screens.md: "A single S6 occurrence can be skipped/deleted without stopping the recurring item." Archive the current approved version to `_archive/screens-v6.md` before writing the new one. If question 4 picks "any future date", run stage 02 (schema) before stage 03.

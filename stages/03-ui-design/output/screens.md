@@ -1,6 +1,6 @@
 # Budget Tracker — v1 Screens
 
-_Stage 03 output · 2026-11-22 · Status: **approved by human 2026-11-22** (decisions A–E accepted as written) · **Revised 2026-11-23 for CR-1 (S6, Decision F) and nav order (Decision G): approved by human 2026-11-23** · **Revised 2026-11-24 for Decision H (S6 week cards): approved by human 2026-11-24** · **Revised 2026-11-24 for CR-2 (S6 4 weeks / Month toggle, Decision I): approved by human 2026-11-24** · **Revised 2026-11-24 for CR-3 (S6 Pay period view, Decision J): approved by human 2026-11-24** (defaults in J accepted as written). Earlier approved versions are in `_archive/screens-v1.md` (original), `_archive/screens-v2.md` (with Decisions F and G), `_archive/screens-v3.md` (with Decision H), and `_archive/screens-v4.md` (with Decision I)._
+_Stage 03 output · 2026-11-22 · Status: **approved by human 2026-11-22** (decisions A–E accepted as written) · **Revised 2026-11-23 for CR-1 (S6, Decision F) and nav order (Decision G): approved by human 2026-11-23** · **Revised 2026-11-24 for Decision H (S6 week cards): approved by human 2026-11-24** · **Revised 2026-11-24 for CR-2 (S6 4 weeks / Month toggle, Decision I): approved by human 2026-11-24** · **Revised 2026-11-24 for CR-3 (S6 Pay period view, Decision J): approved by human 2026-11-24** (defaults in J accepted as written) · **Revised 2026-11-27 for CR-4 (S6 one-time income and settled-row navigation, Decision K): approved by human 2026-11-27**. Earlier approved versions are in `_archive/screens-v1.md` (original), `_archive/screens-v2.md` (with Decisions F and G), `_archive/screens-v3.md` (with Decision H), `_archive/screens-v4.md` (with Decision I), and `_archive/screens-v5.md` (with Decision J)._
 
 Inputs used: `01-requirements/output/spec.md` (approved), `02-data-model/output/schema.md` (approved), `_shared/style-guide.md`.
 
@@ -196,7 +196,7 @@ Dialogs (S2, S7, S8, S11) are full-screen sheets on mobile and centered 480px mo
 | Category | `<select>` | "Category" | Required. Only categories of the matching kind (schema). Last option: "+ New category…" opens an inline text field "New category name" + **Add** (validates like S13). |
 | Date | `type="date"` | "Date" | Default today |
 | Note | `type="text"`, maxlength 120 | "Note (optional)" | Placeholder "e.g. Sold old bike" |
-| Link info (edit only, if linked) | muted text | "Auto-added from **Rent** (due Nov 1)." or "Marked paid for **Water** (due Oct 18)." | Read-only. Editing never changes the link. |
+| Link info (edit only, if linked to a recurring item) | muted text + link | "Auto-added from **[Rent →]** (due Nov 1)." or "Marked paid for **[Water →]** (due Oct 18)." The item name (and arrow) is a link that opens S7 for that recurring item. | Editing the transaction never changes the link. |
 | Primary button | button | "Save expense" / "Save income" | |
 | Secondary | button | "Save and add another" (add mode only) | Keeps type, category, and date; clears amount and note. |
 | Delete (edit only) | text button, expense color | "Delete" | Confirm dialog. For linked items, the body adds: "This won't add it again automatically." |
@@ -387,10 +387,11 @@ When M is the current month, a muted note under the table: "November isn't over 
 - The selected window is kept for the session (like the month switcher) and resets to the default on reload.
 
 ### What rows appear (one row per occurrence)
-Rows are grouped by the occurrence's **due date** (`occurrenceDate`), not the date it was paid.
-1. **Settled occurrences:** every transaction with a `recurringId` whose `occurrenceDate` falls in the window. These include stopped items, so the past stays accurate. The row shows the **transaction's actual amount**.
-2. **Unsettled occurrences:** for each **active** item, every schedule date from its `nextDueDate` onward that falls in the window. The row shows the item's **current amount**. A weekly or bi-weekly item gets one row per date.
+Recurring rows are grouped by the occurrence's **due date** (`occurrenceDate`), not the date it was paid. One-time income rows are sorted by their transaction `date`.
+1. **Settled recurring occurrences:** every transaction with a `recurringId` whose `occurrenceDate` falls in the window. These include stopped items, so the past stays accurate. The row shows the **transaction's actual amount**.
+2. **Unsettled recurring occurrences:** for each **active** item, every schedule date from its `nextDueDate` onward that falls in the window. The row shows the item's **current amount**. A weekly or bi-weekly item gets one row per date.
 3. Past occurrences with no transaction and dated before the item's `nextDueDate` are **not shown**. Examples: an auto-added transaction the user deleted, or dates before the item existed. Past weeks show only what actually happened.
+4. **One-time income transactions:** any `Transaction` with `type: "income"` and `recurringId: null` whose `date` falls in the window. These rows are always settled; no "unsettled" state applies. The row shows the transaction's actual amount. Applies to all three views (4 weeks, Month, Pay period). One-time expense transactions are not shown (they belong in S3 Transactions).
 
 ### Row status (exactly one per row)
 | Status | When | Shown as |
@@ -399,6 +400,7 @@ Rows are grouped by the occurrence's **due date** (`occurrenceDate`), not the da
 | **Auto-added** | A transaction with `source "auto"` is linked | Tag `Auto-added` (muted). Row text muted. |
 | **Upcoming** | Unsettled, due date ≥ today | Muted "Automatic · Upcoming" or "Manual · Upcoming". Upcoming automatic items due today don't exist, because catch-up posts them. |
 | **Overdue** | Unsettled **manual** occurrence, due date < today | Tag `Overdue` (warning color + text) |
+| **One-time** | A one-time income transaction (`recurringId: null`) | Tag `One-time` (muted, same style as `Auto-added`). Row text muted. |
 
 **Mark paid / Mark received** (→ S8) appears **only on the earliest unsettled occurrence** of each manual item, because S8 always settles the earliest one. For example, if Water is overdue for Nov 18, its Dec 18 row shows "Manual · Upcoming" with no button.
 
@@ -406,7 +408,7 @@ Rows are grouped by the occurrence's **due date** (`occurrenceDate`), not the da
 `Fri Nov 27   Paycheck   +$1,600.00   [status]   [Mark …]`
 - Weekday + date (muted, tabular) · name (bold) · amount with sign and color (income `+` in `--income`, bill `−` in `--expense`) · status · optional button.
 - Card payments: muted second line "Payment for **Main Card**" (link → S10). Paycheck created by S12: muted "From salary calculator".
-- Tapping a row (not its button) opens **S7** for that item. A transaction-backed row from a stopped item opens S7 in its stopped state. To edit the transaction itself, use S3.
+- **Tap behavior:** tapping a row (not its button): **settled** rows (status `Auto-added`, `Paid`, `Received`, or `One-time`) open **S2** (the transaction editor) for that specific transaction. **Unsettled** rows (status `Upcoming` or `Overdue`) open **S7** for that recurring item. A transaction-backed row from a stopped item opens S2. One-time income rows always open S2.
 
 ### Totals
 - **Period line** under the navigation row: `Income +$3,200.00 · Bills −$1,313.49 · Net +$1,886.51`.
@@ -1192,3 +1194,13 @@ This is a good idea, keep it.
   5. **New: the current card has a note linking to S9.** The card's "Left after bills" is paycheck minus recurring bills. S9's figure also subtracts everyday spending (sample: $1,386.51 on the card vs $974.01 on S9). The note "Paycheck minus bills, before everyday spending. See Payday" explains the gap. Alternatively, the card label could be renamed (e.g. "After bills").
   6. **New:** if the pay schedule changes in S14, the view goes back to the current pay period.
 - Unchanged: the 4 weeks and Month views, rows, statuses, Mark paid rule, S7, S8, S1 "Due soon", S9 Payday, and the schema.
+
+**K. S6 shows one-time income rows; settled rows open the transaction editor.** _(CR-4, 2026-11-27; human confirmed Q1 and Q4, 2026-11-27)_
+- **One-time income:** any `Transaction` with `type: "income"` and `recurringId: null` whose `date` falls in the window appears as a row in all three S6 views. One-time expense transactions are not shown (they belong in S3 Transactions).
+- **Row label and tag:** the transaction's `note` if set, otherwise the category name. Status tag: muted **One-time** (same style as `Auto-added`). Amount in `--income` color with `+` sign. The row is sorted with income rows on its date.
+- **Totals:** one-time income rows are included in the period/month/card totals (Income · Bills · Net and In · Out · Left after bills), the same as any other income row.
+- **Tap behavior change:** tapping a **settled** row (status `Auto-added`, `Paid`, `Received`, or `One-time`) now opens **S2** (the transaction editor) for that specific transaction, not S7. Tapping an **unsettled** row (status `Upcoming` or `Overdue`) still opens **S7**. This applies to all three views.
+- **Link back to S7 from S2:** when S2 opens from a settled recurring row, the existing "Link info" line is updated: the item name becomes a link that opens S7 (e.g. `"Auto-added from [Rent →] (due Nov 1)."`). One-time rows show no link info (there is no recurring item).
+- **Overdue group:** one-time transactions cannot be overdue and are never shown there.
+- **Back limit and schema:** unchanged.
+- Unchanged: the 4 weeks, Month, and Pay period layouts; S7, S8, S9 Payday, S1 Due soon, all other screens; the schema.
