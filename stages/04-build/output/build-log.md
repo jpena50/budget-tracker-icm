@@ -2,6 +2,25 @@ Stage 04 fixed three bugs on 2026-12-23 (`bugs.md` BUG-1 to BUG-3): open tabs no
 
 _Stage 04 output · 2026-11-22, last revised 2026-12-23 · Status: **approved by human 2026-12-23** (bug-fix pass). The Decision K pass was approved 2026-11-27._
 
+## Revision 2026-12-23 (3): Decision L (bar chart on Home)
+
+Step 5 of `improvement-plan.md`, CR-6. Status: **approved by human 2026-12-23**. No schema change. This replaces the v1 chart described in deviation 9 at the end of this log.
+
+| File | Change |
+|------|--------|
+| `js/charts.js` | The donut, legend, tooltip and "Other" grouping are replaced by `spendingBars` and `emptyBars` (still hand-drawn SVG). |
+| `js/ui-home.js` | The "Where money went" card uses them. |
+| `styles.css` | Bar styles replace the donut and legend styles. The 8 category colors are removed, since nothing else used them. |
+
+### How it was checked
+- **Logic tests:** all 40 pass. None were added, because the numbers behind the chart didn't change.
+- **Browser** (headless Chrome, `file://`, today = 2026-11-22): Home with sample data at 1280px and 390px. At 390px, also a month with 11 categories, a $12,345.67 amount and a very long name, and a month with no spending. Bar lengths match the amounts, nothing overflows, and there were 0 errors.
+- Only Home was opened. No other screen uses the chart code or its styles.
+
+### Deviations and known gaps
+1. A bar is never shorter than 2px, so a tiny amount next to a very large one is drawn slightly too long.
+2. A share under 0.5% shows as "0%", as it did before.
+
 ## Revision 2026-12-23 (2): tests for the v1 logic checks
 
 Step 4 of `improvement-plan.md`. Status: **approved by human 2026-12-23**. Only tests were added. The app's code didn't change.

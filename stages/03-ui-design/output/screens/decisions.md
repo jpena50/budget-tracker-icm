@@ -9,7 +9,7 @@ Design choices and the human's answers to them. Add new ones at the end, under t
 -This is fine.
 
 **C. Chart type.** Spending by category is a **donut** with a legend list (amount + share). A horizontal bar list is easier to read and to draw; say so if you'd prefer bars.
-I prefer bars
+I prefer bars _(Missed in the first build, which had the donut. Replaced by Decision L.)_
 
 **D. Budget editing only on the current month.** The schema writes budgets into the current month's record, so on past/future months the budget Edit buttons are hidden. OK? That is fine generally, but there should be an option to override this to allow fixes if there is an error in the previous month.
 
@@ -67,3 +67,12 @@ This is a good idea, keep it.
 - **Overdue group:** one-time transactions cannot be overdue and are never shown there.
 - **Back limit and schema:** unchanged.
 - Unchanged: the 4 weeks, Month, and Pay period layouts; S7, S8, S9 Payday, S1 Due soon, all other screens; the schema.
+
+**L. Spending by category is a bar chart, not a donut.** _(CR-6, 2026-12-23; the human's answer to Decision C. Defaults accepted by the human 2026-12-23.)_
+- One row per category, largest first: name · amount · share, with a horizontal bar under the text. The largest category's bar fills the width, and the others are drawn in proportion to it.
+- **Defaults I chose, accepted by the human 2026-12-23:**
+  1. All bars are one color (the accent green, like the budget bars). The name is on every row, so a color per category isn't needed.
+  2. Every category is listed. The donut grouped any past the first 8 into "Other".
+  3. The total in the middle of the donut and the hover tooltip are gone. The total is in the Totals card, and every row already shows its numbers.
+  4. The empty state shows three grey bars instead of a grey ring.
+- Unchanged: the card's title, link and empty-state text, the numbers, all other screens, and the schema.

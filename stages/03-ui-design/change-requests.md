@@ -1,4 +1,4 @@
-Change requests for stage 03 on S6 Bills & Income: CR-1 (the 4-week view, designed as Decisions F and H), CR-2 (the 4 weeks / Month toggle, designed as Decision I and built), CR-3 (a third "Pay period" view, designed as Decision J and built), CR-4 (one-time income and settled-row navigation, designed as Decision K and built), and CR-5 (delete or skip a single bill occurrence, cancelled).
+Change requests for stage 03. S6 Bills & Income: CR-1 (the 4-week view, designed as Decisions F and H), CR-2 (the 4 weeks / Month toggle, designed as Decision I and built), CR-3 (a third "Pay period" view, designed as Decision J and built), CR-4 (one-time income and settled-row navigation, designed as Decision K and built), and CR-5 (delete or skip a single bill occurrence, cancelled). S1 Home: CR-6 (bar chart, designed as Decision L and built).
 
 _How a request moves from **requested** to **done** is in `/CONTEXT.md` under "Loops". The older entries below say to archive `screens.md` before changing it. Don't do that any more: git keeps the history. `screens.md` is now an index, and the Decisions are in `output/screens/decisions.md`._
 
@@ -196,3 +196,21 @@ The human wants to remove one occurrence of a bill from Bills & Income (for exam
 
 ### Record as
 Decision **L** in screens.md: "A single S6 occurrence can be skipped/deleted without stopping the recurring item." Archive the current approved version to `_archive/screens-v6.md` before writing the new one. If question 4 picks "any future date", run stage 02 (schema) before stage 03.
+
+---
+
+## CR-6: Home's spending chart uses bars instead of a donut
+
+_Written 2026-12-23 for step 5 of `improvement-plan.md` · Requested by the human in Decision C (2026-11-22) · Status: **done**: designed as Decision L, built in stage 04 and approved by the human 2026-12-23_
+
+### Why
+The human answered Decision C with "I prefer bars", but the first build had the donut.
+
+### What the human asked for
+- Bars instead of the donut for spending by category on Home (S1).
+
+### What should stay the same
+- The numbers behind the chart, the schema, and every other card and screen.
+
+### Open questions
+None. The choices the request left open are listed as defaults in Decision L.

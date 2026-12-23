@@ -12,7 +12,7 @@ Fixes and upgrades from the workspace review on 2026-12-23. One step at a time, 
 | 2 | Fix the workflow | done, approved 2026-12-23 |
 | 3 | Split `screens.md` into one file per screen | done, approved 2026-12-23 |
 | 4 | Add the rest of the tests | done, approved 2026-12-23 |
-| 5 | Bar chart for spending by category | not started |
+| 5 | Bar chart for spending by category | done, approved 2026-12-23 |
 | 6 | Past-month budget fixes | not started |
 
 ## Step 2: Fix the workflow

@@ -18,10 +18,6 @@
   --shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
   --gap: 16px;
   --nav-h: 64px;
-  /* Chart category colors: fixed order, assigned per category, never by rank. */
-  --series-1: #2a78d6; --series-2: #eb6834; --series-3: #1baf7a; --series-4: #eda100;
-  --series-5: #e87ba4; --series-6: #008300; --series-7: #6250d6; --series-8: #e34948;
-  --series-other: #9CA3AF;
 }
 
 * { box-sizing: border-box; }
@@ -298,24 +294,16 @@ table.data tbody tr.clickable:hover { background: #FAFAF8; }
 .welcome .btn-col { max-width: 320px; margin: 20px auto 12px; }
 
 /* ---------- Chart ---------- */
-.chart-wrap { display: flex; flex-direction: column; gap: 16px; align-items: center; }
-.chart-wrap svg { width: 180px; height: 180px; flex-shrink: 0; overflow: visible; }
-.chart-wrap svg path { cursor: default; }
-.chart-wrap svg path.dim { opacity: 0.35; }
-.legend { list-style: none; margin: 0; padding: 0; width: 100%; }
-.legend li {
-  display: grid; grid-template-columns: 12px 1fr auto 44px; gap: 8px; align-items: center;
-  padding: 4px 0; font-variant-numeric: tabular-nums;
+.spend-bars { list-style: none; margin: 0; padding: 0; }
+.spend-bars li { padding: 6px 0; }
+.spend-label {
+  display: grid; grid-template-columns: 1fr auto 44px; gap: 8px; align-items: baseline;
+  font-variant-numeric: tabular-nums;
 }
-.legend .swatch { width: 12px; height: 12px; border-radius: 3px; }
-.legend .share { color: var(--muted); text-align: right; }
-.chart-tip {
-  position: fixed; pointer-events: none; z-index: 40; background: #1F2328; color: #fff;
-  padding: 6px 10px; border-radius: 6px; font-size: 14px; font-variant-numeric: tabular-nums;
-}
-@media (min-width: 1000px) {
-  .chart-wrap { flex-direction: row; align-items: center; }
-}
+.spend-label .share { color: var(--muted); text-align: right; }
+.spend-bar { display: block; width: 100%; height: 10px; margin-top: 4px; fill: var(--accent); }
+.spend-bar.empty-bar { fill: var(--track); }
+.spend-empty { max-width: 200px; margin: 0 auto 12px; }
 
 /* ---------- Misc ---------- */
 .kv { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 4px 0; }

@@ -68,8 +68,8 @@
   function spendingCard(data, month) {
     const rows = L.spendingByCategory(data, month);
     const body = rows.length
-      ? BT.charts.spendingDonut(data, rows)
-      : h('div', { class: 'empty' }, BT.charts.emptyRing(),
+      ? BT.charts.spendingBars(rows)
+      : h('div', { class: 'empty' }, BT.charts.emptyBars(),
         h('p', null, 'No spending recorded for ' + U.monthName(month) + '.'),
         h('div', { class: 'btn-row' }, ui.navBtn('tx/new', 'Add expense')));
     return h('div', { class: 'card' }, h('h2', null, 'Where money went'), body,
