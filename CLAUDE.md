@@ -21,7 +21,7 @@ To change the stack, edit this section first, then re-run stages 02–04.
 3. Write outputs ONLY to the locations listed in that stage's `Outputs` section.
 4. When a stage is finished, stop and ask the human to review. Never start the next stage on your own.
 5. If an input is missing or unclear, ask. Do not invent requirements.
-6. Never delete files. Move retired files to `_archive/`.
+6. Never delete files. Move retired files to `_archive/`. Don't save copies of files still in use; git keeps their history.
 
 ## Folder map
 ```
@@ -31,5 +31,8 @@ START-HERE.md        ← guide for the human; you can ignore it
 _shared/             ← rules every stage may need
 stages/01..05/       ← the pipeline, one folder per stage
 app/                 ← the actual web app code (written in stage 04)
+app/tests/           ← logic tests (run: node app/tests/run-tests.js)
+improvement-plan.md  ← fixes and upgrades in progress, one step per session
+data-backups/        ← the human's own data; never read or commit it
 _archive/            ← retired files
 ```

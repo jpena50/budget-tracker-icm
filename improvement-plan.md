@@ -9,7 +9,7 @@ Fixes and upgrades from the workspace review on 2026-12-23. One step at a time, 
 | Step | What | Status |
 |---|---|---|
 | 1 | Fix the three bugs in `stages/05-test-review/output/bugs.md` and save tests for them | done, approved 2026-12-23 |
-| 2 | Fix the workflow | not started |
+| 2 | Fix the workflow | done, approved 2026-12-23 |
 | 3 | Split `screens.md` into one file per screen | not started |
 | 4 | Add the rest of the tests | not started |
 | 5 | Bar chart for spending by category | not started |

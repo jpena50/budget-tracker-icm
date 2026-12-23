@@ -1,5 +1,7 @@
 Change requests for stage 03 on S6 Bills & Income: CR-1 (the 4-week view, designed as Decisions F and H), CR-2 (the 4 weeks / Month toggle, designed as Decision I and built), CR-3 (a third "Pay period" view, designed as Decision J and built), CR-4 (one-time income and settled-row navigation, designed as Decision K and built), and CR-5 (delete or skip a single bill occurrence, cancelled).
 
+_How a request moves from **requested** to **done** is in `/CONTEXT.md` under "Loops". The older entries below say to archive `screens.md` before changing it. Don't do that any more: git keeps the history._
+
 ## CR-1: S6 Bills & Income shows the next 4 weeks, grouped by week
 
 _Written 2026-11-23 during stage 04 review · Requested by the human · Status: **done**: designed as Decision F (2026-11-23), laid out as week cards by Decision H (2026-11-24)_

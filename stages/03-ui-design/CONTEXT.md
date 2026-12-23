@@ -9,11 +9,22 @@ Decide every screen and interaction in words before writing code.
 | `../01-requirements/output/spec.md` | What screens must do        |
 | `../02-data-model/output/schema.md` | What data each screen shows |
 | `/_shared/style-guide.md`           | Look and feel               |
-|                                     |                             |
+| `change-requests.md`                | **Changes only:** what the human asked for |
+| `output/screens.md`                 | **Changes only:** the current approved design |
 
 Do NOT read sample-data.json here — the schema is enough.
 
 ## Process
+If `change-requests.md` has an entry marked **requested** or **needs refinement**, follow "Change". If `output/screens.md` doesn't exist yet, follow "First design". Otherwise stop and tell the human there's nothing to design.
+
+### Change
+1. Check that the current `output/screens.md` is committed in git. If not, ask the human first: git is the only copy of the old version. Don't save copies in `_archive/`.
+2. Settle the entry's open questions with the human.
+3. If it needs a change to the data's shape, stop and say stage 02 must run first.
+4. Edit `output/screens.md` in place, only where the change needs it. Record it under the next free Decision letter.
+5. When the human approves, set the entry's status to **designed**, with the Decision letter and date.
+
+### First design
 1. List the screens (likely: Dashboard, Add/Edit Transaction, Transactions list, Budgets, Settings/Backup).
 2. For each screen describe:
    - Purpose (one line) and which user stories it serves
@@ -25,11 +36,13 @@ Do NOT read sample-data.json here — the schema is enough.
 
 ## Outputs
 - `output/screens.md` — one section per screen as above, plus a navigation map
+- `change-requests.md` — for a change: the entry's status and the answers to its open questions
 
 ## Done when
 - [ ] Every Must-have user story is reachable from some screen
 - [ ] Every screen has an empty state
 - [ ] Colors and copy follow the style guide
+- [ ] For a change: the Decision is recorded, and nothing outside the change request was altered
 - [ ] Human has reviewed and said "approved"
 
 Then STOP. Tell the human: "Stage 03 ready for review."
